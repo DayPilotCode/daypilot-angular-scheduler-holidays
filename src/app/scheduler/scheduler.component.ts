@@ -1,14 +1,13 @@
-import {Component, ViewChild, AfterViewInit} from '@angular/core';
-import {DayPilot, DayPilotSchedulerComponent} from '@daypilot/daypilot-lite-angular';
+import {Component, ViewChild, AfterViewInit, signal} from '@angular/core';
+import {DayPilot, DayPilotModule, DayPilotSchedulerComponent} from '@daypilot/daypilot-lite-angular';
 import {DataService} from './data.service';
-import {DayPilotModule} from '@daypilot/daypilot-lite-angular';
 
 @Component({
   selector: 'scheduler-component',
-  template: `
-    <daypilot-scheduler [config]="config" [events]="events" #scheduler></daypilot-scheduler>`,
+  standalone: true,
   imports: [DayPilotModule],
   providers: [DataService],
+  template: `<daypilot-scheduler [config]="config" [events]="events" #scheduler></daypilot-scheduler>`,
   styles: [``]
 })
 export class SchedulerComponent implements AfterViewInit {
@@ -16,13 +15,13 @@ export class SchedulerComponent implements AfterViewInit {
   @ViewChild('scheduler')
   scheduler!: DayPilotSchedulerComponent;
 
-  events: any[] = [];
+  events = signal<DayPilot.EventData[]>([]);
 
   globalHolidays: any[] = [
     {start: '2026-09-15', end: '2026-09-15', backColor: '#fff2cc', headerColor: '#f1c232'}
   ];
 
-  config: DayPilot.SchedulerConfig = {
+  config = signal<DayPilot.SchedulerConfig>({
     timeHeaders: [{groupBy: 'Month'}, {groupBy: 'Day', format: 'd'}],
     scale: 'Day',
     days: 30,
@@ -107,7 +106,7 @@ export class SchedulerComponent implements AfterViewInit {
       args.data.borderColor = "darker";
     }
 
-  };
+  });
 
   constructor(private ds: DataService) {
   }
@@ -117,7 +116,7 @@ export class SchedulerComponent implements AfterViewInit {
     const from = this.scheduler.control.visibleStart();
     const to = this.scheduler.control.visibleEnd();
     this.ds.getEvents(from, to).subscribe(result => {
-      this.events = result;
+      this.events.set(result);
     });
   }
 
